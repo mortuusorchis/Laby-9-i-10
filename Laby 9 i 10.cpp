@@ -62,8 +62,11 @@ int main() {
         cout << "4 - modify element " << endl;
         cout << "5 - list statistic " << endl;
         cout << "9 - exit " << endl;
+        cout << "Type your choice: ";
+      
 
         cin >> wybor;
+        cout << endl;
 
         switch (wybor) {
         case 1: {
@@ -223,5 +226,23 @@ void ListStatistics() {
 
         count++;
         sum += temp->key;
+
+        if (temp->key < min) {
+            min = temp->key;
+        }
+        if (temp->key > max) {
+            max = temp->key;
+        }
+        
+        temp = temp->next;
     }
+
+    double avarage = static_cast<double>(sum) / count;
+
+    cout << "Number of elements: " << count << endl;
+    cout << "Sum: " << sum << endl;
+    cout << "Average: " << avarage << endl;
+    cout << "Minimum: " << min << endl;
+    cout << "Maximum: " << max << endl;
+    cout << endl;
 }
