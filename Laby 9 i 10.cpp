@@ -14,8 +14,12 @@ struct Node {
     Node* next = nullptr; // utowrzenie wskaźnika next (na następny element), który początkowo nie wskazuje na żaden obiekt
 };
 
+Node* findNode(int key); // funkcja zwraca wskaźnik na obiekt struktury Node (na cały węzeł)
+void SearchElement();
+
 Node* head = nullptr; // utworzenie wskaźnika head, który wskazuje na pierwszy element list, początkowo jest pusty
 Node* lastAdded = nullptr; // utworzenie wskaźnika lastAdded, który wskazuje na ostatnio dodany element listy, początkowo pusty
+
 void insertNode(int key, string data) {
 
     Node* newNode = new Node(); // utworzenie nowego obiektu struktury Node, newNode przechowuje adres tego obiektu
@@ -25,18 +29,40 @@ void insertNode(int key, string data) {
     newNode->data = data; // data otrzymuje tekst
     newNode->next = nullptr; // ustawiamy next na nullptr, bo nowy element nie ma jeszcze następnika
 
+    // przypadek 1: lista jest pusta
     if (head == nullptr) { // sprawdzenie czy lista jest pusta
         head = newNode; // head przechowuje adres nowego obiektu struktury, który to adres jest przechowywany przez wskaźnik newNode
         lastAdded = head; // lastAdded przechowuje adres obiektu, którego adres przechowuje wskaźnik head
         // zatem oba wskaźniki przechowują ten sam adres, czyli wskazują na ten sam węzeł
+        return;
     }
-    else { // jeśli lista już istnieje
+    
+    // przypadek 2: dodawanie na początek listy
+    if (key < head->key) {
+        newNode->next = head;
+        head = newNode;
+        return;
+    }
 
-        lastAdded->next = newNode; // w polu next dotychczasowego ostatniego elementu  zapisujemy adres nowego elementu
-        // stan po: lastAdded przechowuje adres poprzedniego obiektu, newNode przechowuje adres nowego obiektu, 
-        // lastAdded->next przechowuje adres nowego elementu; 
-        // czyli lastAdded nadal wskazuje na poprzedni element ale jego pole next wskazuje już na nowy element
-        lastAdded = newNode; // lastAdded przechowuje teraz adres nowego elementu zamiast poprzedniego, czyli wskazuje na ten sam obiekt co newNode
+    // Szukanie odpowiedniego miejsca dla nowo dodanego elementu
+    Node* temp = head;
+    Node* before = nullptr;
+
+    while (temp != nullptr && temp->key <= key) {
+        before = temp;
+        temp = temp->next;
+    }
+
+    // przypadek 3: dodawanie do środka listy
+    if (temp != nullptr) {
+        before->next = newNode;
+        newNode->next = temp;
+    }
+
+    // przypadek 4: dodawanie na koniec listy
+    else {
+        before->next = newNode;
+        lastAdded = newNode;
     }
 }
 void displayList() {
@@ -61,6 +87,7 @@ int main() {
         cout << "3 - show the list " << endl;
         cout << "4 - modify element " << endl;
         cout << "5 - list statistic " << endl;
+        cout << "6 - search element " << endl;
         cout << "9 - exit " << endl;
         cout << "Type your choice: ";
       
@@ -100,6 +127,10 @@ int main() {
             ListStatistics();
             break;
               }
+        case 6: {
+            SearchElement();
+            break;
+        }
         case 9: {
             cout << "Exit program" << endl;
             break;
@@ -245,4 +276,37 @@ void ListStatistics() {
     cout << "Minimum: " << min << endl;
     cout << "Maximum: " << max << endl;
     cout << endl;
+}
+
+Node* findNode(int key) {
+
+    Node* temp = head;
+
+    while (temp != nullptr) {
+
+        if (temp->key == key) {
+            return temp; // zwrócenie adresu pierwszego węzła, którego pole key ma szukaną wartość
+        }
+
+        temp = temp->next; // przejście do następnego węzła listy
+    }
+    return nullptr; // jeśli nie znaleziono elementu , to zwraca nullptr
+}
+
+void SearchElement() {
+    int element;
+
+    cout << "Which element do you want to find?: ";
+    cin >> element;
+
+    Node* found = findNode(element); // tworzenie wskaźnika found, który może przechowywać adres obiektu struktury Node,
+    // jednocześnie wywołanie funkcji findNode() i przekazanie jej wartości zmiennej element
+
+    if (found != nullptr) {
+        cout << "Key: " << found->key << endl;
+        cout << "Data: " << found->data << endl;
+    }
+    else {
+        cout << "Element not found! " << endl;
+    }
 }
